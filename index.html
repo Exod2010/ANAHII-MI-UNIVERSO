@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Universo Amor 💖</title>
+
+<style>
+body { margin: 0; overflow: hidden; background: black; }
+#mensaje {
+    position: absolute;
+    top: 5%;
+    width: 100%;
+    text-align: center;
+    color: pink;
+    font-size: 26px;
+    font-family: Arial;
+}
+</style>
+</head>
+
+<body>
+
+<div id="mensaje">Te amo en todo mi universo 💖</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+let scene = new THREE.Scene();
+
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer({ antialias: true });
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// estrellas
+let starsGeometry = new THREE.BufferGeometry();
+let starsCount = 5000;
+let posArray = new Float32Array(starsCount * 3);
+
+for(let i = 0; i < starsCount * 3; i++){
+    posArray[i] = (Math.random() - 0.5) * 100;
+}
+
+starsGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+let starsMaterial = new THREE.PointsMaterial({ size: 0.05 });
+let starsMesh = new THREE.Points(starsGeometry, starsMaterial);
+scene.add(starsMesh);
+
+// centro (universo)
+let centerGeo = new THREE.SphereGeometry(1.5, 32, 32);
+let centerMat = new THREE.MeshBasicMaterial({ color: 0xff69b4 });
+let center = new THREE.Mesh(centerGeo, centerMat);
+scene.add(center);
+
+// anillo
+let ringGeo = new THREE.RingGeometry(2, 3.5, 64);
+let ringMat = new THREE.MeshBasicMaterial({ color: 0xff1493, side: THREE.DoubleSide });
+let ring = new THREE.Mesh(ringGeo, ringMat);
+ring.rotation.x = Math.PI / 2;
+scene.add(ring);
+
+// "peluches" (cubos con texto)
+for(let i=0; i<20; i++){
+    let geo = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+    let mat = new THREE.MeshBasicMaterial({ color: 0xffc0cb });
+    let cube = new THREE.Mesh(geo, mat);
+
+    cube.position.x = (Math.random() - 0.5) * 30;
+    cube.position.y = (Math.random() - 0.5) * 30;
+    cube.position.z = (Math.random() - 0.5) * 30;
+
+    scene.add(cube);
+}
+
+camera.position.z = 6;
+
+// CONTROL CON CLICK (DRAG)
+let isDragging = false;
+let prevMouse = {x:0, y:0};
+
+document.addEventListener("mousedown", (e)=>{
+    isDragging = true;
+    prevMouse.x = e.clientX;
+    prevMouse.y = e.clientY;
+});
+
+document.addEventListener("mouseup", ()=>{
+    isDragging = false;
+});
+
+document.addEventListener("mousemove", (e)=>{
+    if(isDragging){
+        let dx = (e.clientX - prevMouse.x) * 0.005;
+        let dy = (e.clientY - prevMouse.y) * 0.005;
+
+        scene.rotation.y += dx;
+        scene.rotation.x += dy;
+
+        prevMouse.x = e.clientX;
+        prevMouse.y = e.clientY;
+    }
+});
+
+function animate(){
+    requestAnimationFrame(animate);
+    starsMesh.rotation.y += 0.0008;
+    ring.rotation.z += 0.003;
+    renderer.render(scene, camera);
+}
+
+animate();
+</script>
+
+</body>
+</html>
